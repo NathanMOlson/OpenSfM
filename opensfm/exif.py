@@ -674,18 +674,13 @@ def hard_coded_calibration(exif: Dict[str, Any]) -> Optional[Dict[str, Any]]:
 
 def focal_ratio_calibration(exif: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     if exif.get("focal_ratio"):
-        k1 = exif["k1"] if exif.get("k1") else 0.0
-        k2 = exif["k2"] if exif.get("k2") else 0.0
-        p1 = exif["p1"] if exif.get("p1") else 0.0
-        p2 = exif["p2"] if exif.get("p2") else 0.0
-        k3 = exif["k3"] if exif.get("k3") else 0.0
         return {
             "focal": exif["focal_ratio"],
-            "k1": k1,
-            "k2": k2,
-            "p1": p1,
-            "p2": p2,
-            "k3": k3,
+            "k1": exif.get("k1", 0.0),
+            "k2": exif.get("k2", 0.0),
+            "p1": exif.get("p1", 0.0),
+            "p2": exif.get("p2", 0.0),
+            "k3": exif.get("k3", 0.0),
         }
 
 
@@ -697,18 +692,18 @@ def focal_xy_calibration(exif: Dict[str, Any]) -> Optional[Dict[str, Any]]:
             "focal_y": focal,
             "c_x": exif.get("c_x", 0.0),
             "c_y": exif.get("c_y", 0.0),
-            "k1": 0.0,
-            "k2": 0.0,
-            "p1": 0.0,
-            "p2": 0.0,
-            "k3": 0.0,
-            "k4": 0.0,
-            "k5": 0.0,
-            "k6": 0.0,
-            "s0": 0.0,
-            "s1": 0.0,
-            "s2": 0.0,
-            "s3": 0.0,
+            "k1": exif.get("k1", 0.0),
+            "k2": exif.get("k2", 0.0),
+            "p1": exif.get("p1", 0.0),
+            "p2": exif.get("p2", 0.0),
+            "k3": exif.get("k3", 0.0),
+            "k4": exif.get("k4", 0.0),
+            "k5": exif.get("k5", 0.0),
+            "k6": exif.get("k6", 0.0),
+            "s0": exif.get("s0", 0.0),
+            "s1": exif.get("s1", 0.0),
+            "s2": exif.get("s2", 0.0),
+            "s3": exif.get("s3", 0.0),
         }
 
 
