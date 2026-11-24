@@ -1552,6 +1552,8 @@ class IoFilesystemDefault(IoFilesystemBase):
             return imread_rasterio(path, grayscale, unchanged, anydepth)
         elif ext.lower() in [".dng", ".raw", ".nef"]:
             return imread_rawpy(path, grayscale, unchanged, anydepth)
+        elif ext.lower() in [".jxl"]:
+            return imread_pillow(path, grayscale, unchanged, anydepth)
         else:
             with cls.open_rb(path) as fb:
                 return imread_from_fileobject(fb, grayscale, unchanged, anydepth)
