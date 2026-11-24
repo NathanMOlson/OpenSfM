@@ -24,6 +24,7 @@ import pyproj
 from numpy.typing import NDArray
 from opensfm import context, features, geo, pygeometry, pymap, types
 from PIL import Image
+import pillow_jxl
 
 import rasterio
 import rawpy
@@ -1230,6 +1231,8 @@ def imread(
         return imread_rasterio(path, grayscale, unchanged, anydepth)
     elif ext.lower() in [".dng", ".raw", ".nef"]:
         return imread_rawpy(path, grayscale, unchanged, anydepth)
+    elif ext.lower() in [".jxl"]:
+        return imread_pillow(path, grayscale, unchanged, anydepth)
     else:
         with open(path, "rb") as fb:
             return imread_from_fileobject(fb, grayscale, unchanged, anydepth)
@@ -1303,6 +1306,14 @@ def imread_rawpy(path, grayscale=False, unchanged=False, anydepth=False):
 
     with rawpy.imread(path) as r:
         image = r.postprocess(output_bps=16, use_camera_wb=True, use_auto_wb=False)
+
+    return _imread_postprocess(image, grayscale, unchanged, anydepth)
+
+def imread_pillow(path, grayscale=False, unchanged=False, anydepth=False):
+    if grayscale:
+        raise IOError("Grayscale not implemented")
+
+    image = np.array(Image.open(path))
 
     return _imread_postprocess(image, grayscale, unchanged, anydepth)
 
