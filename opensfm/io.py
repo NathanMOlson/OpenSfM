@@ -1314,6 +1314,8 @@ def imread_pillow(path, grayscale=False, unchanged=False, anydepth=False):
         raise IOError("Grayscale not implemented")
 
     image = np.array(Image.open(path))
+    if len(image.shape) == 2:
+        image = image[..., np.newaxis] # Make sure we always have a band dimension
 
     return _imread_postprocess(image, grayscale, unchanged, anydepth)
 
