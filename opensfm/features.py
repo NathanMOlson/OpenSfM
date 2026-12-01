@@ -576,7 +576,7 @@ def extract_features_dspsift(
         image = image.astype(np.float32) / 255
     if np.issubdtype(image.dtype, np.uint16):
         low = np.min(image)
-        high = np.max(image)
+        high = 2*np.median(image) - low
         image = (image - low).astype(np.float32) / (high - low)
         threshold_scale = 255 / (high - low)
     elif not np.issubdtype(image.dtype, np.float32):
