@@ -1320,7 +1320,7 @@ def imread_pyjpegxl(path, grayscale=False, unchanged=False, anydepth=False):
         image = image[..., np.newaxis]
 
     # remove alpha channel if present
-    if meta.has_alpha
+    if meta.has_alpha:
         image = image[:, :, :-1]
 
     return _imread_postprocess(image, grayscale, unchanged, anydepth)
