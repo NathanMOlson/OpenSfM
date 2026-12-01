@@ -124,6 +124,10 @@ class DataSet(DataSetBase):
 
     def load_mask(self, image: str) -> Optional[NDArray]:
         """Load image mask if it exists, otherwise return None."""
+        image_file = self._image_file(image)
+        mask = self.io_handler.imread_alpha(image_file)
+        if mask is not None:
+            return mask
         if image in self.mask_files:
             mask_path = self.mask_files[image]
             mask = self.io_handler.imread(mask_path, grayscale=True)

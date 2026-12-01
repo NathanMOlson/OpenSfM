@@ -24,7 +24,7 @@ import pyproj
 from numpy.typing import NDArray
 from opensfm import context, features, geo, pygeometry, pymap, types
 from PIL import Image
-import pillow_jxl
+import pyjpegxl
 
 import rasterio
 import rawpy
@@ -1232,7 +1232,7 @@ def imread(
     elif ext.lower() in [".dng", ".raw", ".nef"]:
         return imread_rawpy(path, grayscale, unchanged, anydepth)
     elif ext.lower() in [".jxl"]:
-        return imread_pillow(path, grayscale, unchanged, anydepth)
+        return imread_pyjpegxl(path, grayscale, unchanged, anydepth)
     else:
         with open(path, "rb") as fb:
             return imread_from_fileobject(fb, grayscale, unchanged, anydepth)
@@ -1309,21 +1309,32 @@ def imread_rawpy(path, grayscale=False, unchanged=False, anydepth=False):
 
     return _imread_postprocess(image, grayscale, unchanged, anydepth)
 
-def imread_pillow(path, grayscale=False, unchanged=False, anydepth=False):
+
+def imread_pyjpegxl(path, grayscale=False, unchanged=False, anydepth=False):
     if grayscale:
         raise IOError("Grayscale not implemented")
 
-    image = np.array(Image.open(path))
+    meta, image = pyjpegxl.imread(path)
     if len(image.shape) == 2:
-        image = image[..., np.newaxis] # Make sure we always have a band dimension
+        # Make sure we always have a band dimension
+        image = image[..., np.newaxis]
 
     # remove alpha channel if present
-    if image.shape[2] == 2:
-        image = image[:, :, :1]
-    elif image.shape[2] == 4:
-        image = image[:, :, :3]
+    if meta.has_alpha
+        image = image[:, :, :-1]
 
     return _imread_postprocess(image, grayscale, unchanged, anydepth)
+
+
+def imread_pyjpegxl_alpha(path: str) -> Optional[NDArray]:
+    meta = pyjpegxl.probe_image(path)
+    if meta is None:
+        return None
+    if not meta.has_alpha:
+        return None
+
+    image = pyjpegxl.imread(path)
+    return np.where(image[:, :, -1] > 0, 255, 0).astype(np.uint8)
 
 
 def _imread_postprocess(image, grayscale=False, unchanged=False, anydepth=False):
@@ -1480,6 +1491,13 @@ class IoFilesystemBase(ABC):
 
     @classmethod
     @abstractmethod
+    def imread_alpha(
+        cls,
+        path: str,
+    ) -> NDArray: ...
+
+    @classmethod
+    @abstractmethod
     def image_size(cls, path: str) -> Tuple[int, int]: ...
 
     @classmethod
@@ -1561,10 +1579,20 @@ class IoFilesystemDefault(IoFilesystemBase):
         elif ext.lower() in [".dng", ".raw", ".nef"]:
             return imread_rawpy(path, grayscale, unchanged, anydepth)
         elif ext.lower() in [".jxl"]:
-            return imread_pillow(path, grayscale, unchanged, anydepth)
+            return imread_pyjpegxl(path, grayscale, unchanged, anydepth)
         else:
             with cls.open_rb(path) as fb:
                 return imread_from_fileobject(fb, grayscale, unchanged, anydepth)
+
+    @classmethod
+    def imread_alpha(
+        cls,
+        path: str,
+    ) -> NDArray:
+        _, ext = os.path.splitext(path)
+        if ext.lower() in [".jxl"]:
+            return imread_pyjpegxl_alpha(path)
+        return None
 
     @classmethod
     def imwrite(cls, path: str, image):
