@@ -1317,6 +1317,12 @@ def imread_pillow(path, grayscale=False, unchanged=False, anydepth=False):
     if len(image.shape) == 2:
         image = image[..., np.newaxis] # Make sure we always have a band dimension
 
+    # remove alpha channel if present
+    if image.shape[2] == 2:
+        image = image[:, :, :1]
+    elif image.shape[2] == 4:
+        image = image[:, :, :3]
+
     return _imread_postprocess(image, grayscale, unchanged, anydepth)
 
 
