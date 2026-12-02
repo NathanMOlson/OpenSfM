@@ -1333,7 +1333,7 @@ def imread_pyjpegxl_alpha(path: str) -> Optional[NDArray]:
     if not meta.has_alpha:
         return None
 
-    image = pyjpegxl.imread(path)
+    _, image = pyjpegxl.imread(path)
     return np.where(image[:, :, -1] > 0, 255, 0).astype(np.uint8)
 
 
